@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شجرة رأس السنة - تحديث يومي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="sky-night">
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="header">
+      <div class="badge" id="todayBadge">جاري التحميل...</div>
+      <h1 id="mainTitle">شجرة رأس السنة 2026 → 2027</h1>
+      <p class="theme-label">ثيم اليوم: <strong id="themeName">—</strong></p>
+    </header>
+
+    <section class="tree-stage" aria-label="شجرة رأس السنة التفاعلية">
+      <svg id="treeSvg" viewBox="0 0 360 440" role="img" aria-label="شجرة عيد ميلاد ورأس السنة مضاءة">
+        <defs>
+          <linearGradient id="pineDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f7a4c" />
+            <stop offset="100%" stop-color="#0d3f28" />
+          </linearGradient>
+          <linearGradient id="pineLight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2fa366" />
+            <stop offset="100%" stop-color="#145838" />
+          </linearGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#4e2e16" />
+            <stop offset="50%" stop-color="#7c4c26" />
+            <stop offset="100%" stop-color="#3e2410" />
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- ظل الأرض والثلج -->
+        <ellipse cx="180" cy="416" rx="142" ry="15" fill="rgba(255,255,255,0.18)" />
+
+        <!-- جذع الشجرة -->
+        <rect x="160" y="368" width="40" height="48" rx="4" fill="url(#trunkGrad)" />
+
+        <!-- طبقات الشجرة -->
+        <path d="M180 232 L52 368 Q180 394 308 368 Z" fill="url(#pineDark)" />
+        <path d="M180 164 L76 292 Q180 315 284 292 Z" fill="url(#pineLight)" />
+        <path d="M180 100 L102 212 Q180 230 258 212 Z" fill="url(#pineDark)" />
+        <path d="M180 48 L124 138 Q180 152 236 138 Z" fill="url(#pineLight)" />
+
+        <!-- الزينة المتدلية (Garlands) -->
+        <g id="garlands" fill="none" stroke-width="2.6" stroke-linecap="round" opacity="0.8">
+          <path d="M138 118 Q180 136 222 118" class="garland-line" />
+          <path d="M112 192 Q180 218 248 192" class="garland-line" />
+          <path d="M88 266 Q180 298 272 266" class="garland-line" />
+          <path d="M64 342 Q180 378 296 342" class="garland-line" />
+        </g>
+
+        <!-- مصابيح وكرات الشجرة (تتولد من JavaScript) -->
+        <g id="ornaments"></g>
+
+        <!-- الهدايا تحت الشجرة -->
+        <g class="gifts">
+          <rect x="92" y="382" width="44" height="34" rx="4" fill="#d93848" />
+          <rect x="111" y="382" width="6" height="34" fill="#ffd166" />
+          <rect x="92" y="396" width="44" height="6" fill="#ffd166" />
+
+          <rect x="224" y="378" width="50" height="38" rx="4" fill="#2d7dd2" />
+          <rect x="246" y="378" width="6" height="38" fill="#f5f5f5" />
+          <rect x="224" y="394" width="50" height="6" fill="#f5f5f5" />
+
+          <rect x="196" y="390" width="32" height="26" rx="4" fill="#e9b44c" />
+          <rect x="210" y="390" width="4" height="26" fill="#a22c29" />
+        </g>
+
+        <!-- نجمة القمة -->
+        <g id="topStar" filter="url(#glow)">
+          <polygon
+            points="180,14 188,33 209,35 193,48 198,68 180,57 162,68 167,48 151,35 172,33"
+            class="star-shape"
+          />
+        </g>
+      </svg>
+    </section>
+
+    <!-- العدّاد التنازلي -->
+    <section class="card countdown-card">
+      <h2 id="countdownTitle">الوقت المتبقي للعام الجديد</h2>
+      <div class="countdown" dir="ltr">
+        <div class="unit"><span id="days">00</span><small>يوم</small></div>
+        <div class="unit"><span id="hours">00</span><small>ساعة</small></div>
+        <div class="unit"><span id="minutes">00</span><small>دقيقة</small></div>
+        <div class="unit"><span id="seconds">00</span><small>ثانية</small></div>
+      </div>
+    </section>
+
+    <!-- رسالة اليوم -->
+    <section class="card quote-card">
+      <span class="label">رسالة اليوم</span>
+      <p id="dailyQuote">...</p>
+    </section>
+
+    <!-- أزرار التحكم -->
+    <div class="controls">
+      <button id="toggleLightsBtn" type="button">💡 إطفاء / تشغيل الأضواء</button>
+      <button id="nextThemeBtn" type="button">🎨 بدل الثيم يدوياً</button>
+      <button id="fireworksBtn" type="button">🎆 ألعاب نارية</button>
+    </div>
+
+    <!-- أمنيات السنة -->
+    <section class="card wish-card">
+      <h2>علّق أمنيتك فالشجرة</h2>
+      <form id="wishForm" class="wish-form">
+        <input
+          id="wishInput"
+          type="text"
+          maxlength="80"
+          placeholder="كتب أمنية أو هدف لـ 2027..."
+          required
+        />
+        <button type="submit">زيد</button>
+      </form>
+      <ul id="wishList" class="wish-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
